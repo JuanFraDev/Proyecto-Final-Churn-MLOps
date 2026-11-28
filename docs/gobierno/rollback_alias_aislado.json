@@ -1,0 +1,16 @@
+{
+  "fecha_utc": "2026-11-28T08:07:17.080480+00:00",
+  "alias_ensayo": "rollback_demo_pset4",
+  "pasos": [
+    {
+      "paso": "ensayo_challenger",
+      "version": "3"
+    },
+    {
+      "paso": "rollback_ensayo",
+      "version": "1"
+    }
+  ],
+  "champion_produccion_no_modificado": true,
+  "limitacion": "Ensayo aislado; NO demuestra cambio de /modelo. Falta demo real de despliegue y recarga de API."
+}

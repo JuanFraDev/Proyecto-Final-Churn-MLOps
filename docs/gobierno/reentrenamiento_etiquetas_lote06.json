@@ -1,0 +1,70 @@
+{
+  "experimento": "PSet4_reentrenamiento_etiquetas_liberadas",
+  "advertencia": "Lotes sintéticos derivados del holdout PSet3, NO eventos nuevos reales ni evaluación prospectiva independiente",
+  "fecha_simulada": "2027-02-08",
+  "lote_evaluacion": 6,
+  "lotes_liberados_train": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "snapshot_sha256": "d394e39192c935f813db937647ea608341131d5b3021696fbbb186daff7043d3",
+  "n_train_original": 5634,
+  "n_train_lotes_liberados": 881,
+  "n_train_total": 6515,
+  "n_eval_reservado": 176,
+  "n_etiquetas_futuras_usadas": 0,
+  "version_champion_previa": "1",
+  "run_champion_previo": "073176c1c6a14e12888e77500861ce73",
+  "disparador": {
+    "lotes": [
+      5,
+      6
+    ],
+    "ap": {
+      "5": 0.6254438372210479,
+      "6": 0.5924600940740273
+    },
+    "umbral_ap": 0.6311506021190827,
+    "activado": true,
+    "razon": "AP por debajo de CV-2SD durante 2 lotes consecutivos"
+  },
+  "entrenamiento": {
+    "modelo": "LogisticRegression",
+    "mismo_pipeline_pset3": true,
+    "hiperparametros_fijos": true,
+    "cv_ap_media": 0.6598338025568754,
+    "cv_ap_std": 0.03127067245769266
+  },
+  "comparacion_lote6": {
+    "champion_ap": 0.5924600940740273,
+    "challenger_ap": 0.5943421769146328,
+    "delta_ap": 0.0018820828406054257,
+    "champion_roc_auc": 0.8540198735320687,
+    "challenger_roc_auc": 0.856007226738934,
+    "champion_recall": 0.926829268292683,
+    "challenger_recall": 0.926829268292683,
+    "champion_precision": 0.40425531914893614,
+    "challenger_precision": 0.4,
+    "champion_f1": 0.562962962962963,
+    "challenger_f1": 0.5588235294117647,
+    "champion_coste_por100_usd": 2544.3181818181824,
+    "challenger_coste_por100_usd": 2547.1590909090914,
+    "delta_ap_bootstrap_ci95_exploratorio": [
+      -0.01689942004551343,
+      0.01768541697498254
+    ]
+  },
+  "puerta_promocion": {
+    "ap_minima_exigida": 0.03127067245769266,
+    "supera_variabilidad": false,
+    "intervalo_delta_ap_positivo": false,
+    "costo_no_empeora": false,
+    "cumple_puerta_tecnica": false,
+    "aprobacion_automatica": false,
+    "requiere_revisor_humano": true
+  },
+  "promocion_automatica": false
+}

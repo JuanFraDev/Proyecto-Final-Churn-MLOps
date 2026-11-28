@@ -10,7 +10,7 @@ import mlflow.sklearn
 from mlflow.tracking import MlflowClient
 
 REGISTRO = os.getenv('API_REGISTERED_MODEL', 'PSet3_Churn_Telco-modelo')
-ALIAS = 'champion'
+ALIAS = os.getenv('API_MODEL_ALIAS', 'champion')
 TRACKING_URI = os.getenv('MLFLOW_TRACKING_URI', 'http://mlflow:5000')
 
 @dataclass

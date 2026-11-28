@@ -1,0 +1,101 @@
+id: reentrenamiento
+namespace: pset2.churn
+description: >-
+  PSet4: flujo de gobierno de reentrenamiento con etiquetas liberadas y revisión
+  humana. Por defecto reutiliza Challenger v4 ya entrenado y registrado en Paso 13
+  (SIN crear v5). El modo entrenar_nuevo sí ejecuta script13 --registrar.
+  Sin promoción automática. Fecha y lotes son SIMULADOS.
+
+inputs:
+  - id: modo
+    type: STRING
+    defaults: revisar_v4
+    description: 'revisar_v4 (seguro) o entrenar_nuevo (crea otra version MLflow)'
+  - id: fecha_simulada
+    type: STRING
+    defaults: '2027-02-08'
+  - id: lote_evaluacion
+    type: INT
+    defaults: 6
+  - id: permitir_promocion_real
+    type: BOOL
+    defaults: false
+    description: 'Mantener NO. El Challenger de este ensayo NO supera la puerta tecnica.'
+
+tasks:
+  - id: preparar_candidato
+    type: io.kestra.plugin.core.http.Request
+    uri: http://gobierno_worker:8765/preparar
+    method: POST
+    contentType: application/json
+    headers:
+      X-Pipeline-Token: "{{ secret('PIPELINE_JOB_TOKEN') }}"
+    body: >-
+      {"ejecucion_id":"{{ execution.id }}", "modo":"{{ inputs.modo }}",
+       "fecha_simulada":"{{ inputs.fecha_simulada }}", "lote_evaluacion":{{ inputs.lote_evaluacion }}}
+    timeout: PT30M
+    options:
+      readTimeout: PT25M
+      readIdleTimeout: PT25M
+
+  - id: evidencia_prepausa
+    type: io.kestra.plugin.core.log.Log
+    message: >-
+      PSet4 ensayo: evaluacion lote6 con etiquetas liberadas y entrenamiento lotes1-5.
+      Registro y comprobacion: {{ outputs.preparar_candidato.body }}.
+      No hay aprobacion automatica. Champion v1 sigue protegido.
+
+  - id: aprobacion_humana
+    type: io.kestra.plugin.core.flow.Pause
+    onResume:
+      - id: aprobar
+        type: BOOL
+        defaults: false
+        description: '¿Aprobar Challenger? Debe NO: gate tecnico actual es falso.'
+      - id: revisor
+        type: STRING
+        defaults: 'Revisor PSet4'
+        description: 'Nombre o identificador de quien registra la decision'
+      - id: motivo
+        type: STRING
+        defaults: 'El Challenger no supera el umbral de AP ni mejora el costo; se conserva Champion v1.'
+        description: 'Justificacion humana de la decision'
+
+  - id: aplicar_decision
+    type: io.kestra.plugin.core.flow.If
+    condition: '{{ outputs.aprobacion_humana.onResume.aprobar == true }}'
+    then:
+      - id: intentar_promocion_protegida
+        type: io.kestra.plugin.core.http.Request
+        uri: http://gobierno_worker:8765/decidir
+        method: POST
+        contentType: application/json
+        headers:
+          X-Pipeline-Token: "{{ secret('PIPELINE_JOB_TOKEN') }}"
+        body: >-
+          {"ejecucion_id":"{{ execution.id }}", "aprobar":true,
+           "permitir_promocion_real":{{ inputs.permitir_promocion_real == true }},
+           "revisor":{{ outputs.aprobacion_humana.onResume.revisor | json }},
+           "motivo":{{ outputs.aprobacion_humana.onResume.motivo | json }}}
+        timeout: PT2M
+    else:
+      - id: registrar_rechazo_en_mlflow
+        type: io.kestra.plugin.core.http.Request
+        uri: http://gobierno_worker:8765/decidir
+        method: POST
+        contentType: application/json
+        headers:
+          X-Pipeline-Token: "{{ secret('PIPELINE_JOB_TOKEN') }}"
+        body: >-
+          {"ejecucion_id":"{{ execution.id }}", "aprobar":false,
+           "permitir_promocion_real":false,
+           "revisor":{{ outputs.aprobacion_humana.onResume.revisor | json }},
+           "motivo":{{ outputs.aprobacion_humana.onResume.motivo | json }}}
+        timeout: PT2M
+
+  - id: cierre
+    type: io.kestra.plugin.core.log.Log
+    message: >-
+      Revision terminada. Resultado registrado en MLflow y
+      docs/gobierno/ejecuciones_reentrenamiento_kestra.
+      No se modifica champion si la decision fue rechazar.

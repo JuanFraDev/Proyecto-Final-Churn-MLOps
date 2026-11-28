@@ -1,0 +1,69 @@
+id: disparador_reentrenamiento
+namespace: pset2.churn
+description: >-
+  Paso 15. Consulta etiquetas disponibles en reloj SIMULADO. Solo ante AP
+  bajo umbral dos lotes consecutivos puede iniciar revisión de v4. Por defecto
+  no dispara subflow ni cambia modelos; prueba lectura primero.
+
+inputs:
+  - id: fecha_simulada
+    type: STRING
+    defaults: '2027-02-08'
+  - id: iniciar_revision
+    type: BOOL
+    defaults: false
+    description: 'true invoca reentrenamiento en modo revisar_v4; no crea nueva version'
+
+tasks:
+  - id: evaluar_etiquetas_disponibles
+    type: io.kestra.plugin.core.http.Request
+    method: POST
+    uri: http://disparador_worker:8765/evaluar
+    contentType: application/json
+    headers:
+      X-Pipeline-Token: "{{ secret('PIPELINE_JOB_TOKEN') }}"
+    body: >-
+      {"fecha_simulada":"{{ inputs.fecha_simulada }}", "lote_evaluacion":6}
+    timeout: PT3M
+    options:
+      readTimeout: PT2M
+      readIdleTimeout: PT2M
+
+  - id: mostrar_disparador
+    type: io.kestra.plugin.core.log.Log
+    message: >-
+      Resultado solo con etiquetas liberadas y AP de dos lotes:
+      {{ outputs.evaluar_etiquetas_disponibles.body }}
+
+  - id: revisar_si_corresponde
+    type: io.kestra.plugin.core.flow.If
+    condition: >-
+      {{ fromJson(outputs.evaluar_etiquetas_disponibles.body).activar == true and inputs.iniciar_revision == true }}
+    then:
+      - id: convocar_revision_v4
+        type: io.kestra.plugin.core.flow.Subflow
+        namespace: pset2.churn
+        flowId: reentrenamiento
+        inputs:
+          modo: revisar_v4
+          fecha_simulada: '{{ inputs.fecha_simulada }}'
+          lote_evaluacion: 6
+          permitir_promocion_real: false
+        wait: true
+        transmitFailed: true
+    else:
+      - id: sin_convocatoria
+        type: io.kestra.plugin.core.log.Log
+        message: >-
+          Sin convocatoria. Revisar resultado del disparador y el input
+          iniciar_revision. No se entrenó ni se modificó el champion.
+
+triggers:
+  - id: comprobar_diario_simulado
+    type: io.kestra.plugin.core.trigger.Schedule
+    cron: '0 9 * * *'
+    timezone: America/Guayaquil
+    disabled: true
+    # Deshabilitado para NO repetir indefinidamente revisión de v4.
+    # Para automatización operativa real: reloj simulado dinámico + deduplicación
+    # persistente del evento de liberación; ver docs/gobierno/PASO15_DISPARADOR.md.

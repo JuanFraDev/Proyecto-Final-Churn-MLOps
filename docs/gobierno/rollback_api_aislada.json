@@ -1,0 +1,29 @@
+{
+  "fecha_utc": "2026-11-28T08:14:36.248325+00:00",
+  "estado": "SUCCESS",
+  "tipo": "demostracion_api_aislada_sin_post_ni_escritura_snowflake",
+  "registro": "PSet3_Churn_Telco-modelo",
+  "alias_demo": "rollback_demo_pset4",
+  "champion_real": "1",
+  "challenger_rechazado": "3",
+  "pasos": [
+    {
+      "etapa": "antes",
+      "demo_version": "1",
+      "produccion_version": "1"
+    },
+    {
+      "etapa": "demo_en_challenger",
+      "demo_version": "3",
+      "produccion_version": "1"
+    },
+    {
+      "etapa": "rollback_demo_a_champion_original",
+      "demo_version": "1",
+      "produccion_version": "1"
+    }
+  ],
+  "error": null,
+  "error_restauracion": null,
+  "nota": "No prueba mutacion del alias real champion. El servicio real nunca fue promovido."
+}

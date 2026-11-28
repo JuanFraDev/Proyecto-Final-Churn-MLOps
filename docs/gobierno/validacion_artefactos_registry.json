@@ -1,0 +1,10 @@
+{
+  "fecha_utc": "2026-11-28T08:05:26.430915+00:00",
+  "tipo": "smoke_test_train_sin_holdout",
+  "filas": 8,
+  "champion_version": "1",
+  "challenger_version": "3",
+  "resultado": "APROBADO_TECNICAMENTE",
+  "aprobacion_negocio": "NO_OTORGADA",
+  "advertencia": "No se probo schema con nulos ni exactitud en holdout; no equivale a aprobacion para produccion."
+}

@@ -1,0 +1,23 @@
+{
+  "estado": "DECIDIDO",
+  "ejecucion_id": "7n1svv5Ltk7GUDiiBCID1B",
+  "modo": "revisar_v4",
+  "fecha_simulada": "2027-02-08",
+  "lote_evaluacion": 6,
+  "version_challenger": "4",
+  "run_id": "29aaa90a4ee44e3881f74df0b32d7dc5",
+  "puerta_tecnica": false,
+  "delta_ap": 0.0018820828406054257,
+  "ap_champion": 0.5924600940740273,
+  "ap_challenger": 0.5943421769146328,
+  "motivo_disparador": "AP baja en lotes etiquetados consecutivos 5 y 6",
+  "no_usa_target_futuro": true,
+  "decision": {
+    "aprobado": false,
+    "revisor": "Revisor PSet4",
+    "motivo": "La mejora de AP de 0,001882 no supera la regla técnica y el costo hipotético empeora. Se conserva Champion v1.",
+    "resultado": "RECHAZADO",
+    "fecha_utc": "2026-11-28T08:51:46.852491+00:00"
+  },
+  "creado_utc": "2026-11-28T08:50:43.291188+00:00"
+}

@@ -30,6 +30,7 @@ jobs:
           test -d api
           test -d src
           test -d tests
+          test -d gobierno
 
       - name: Comprobar que no haya secretos versionados
         shell: bash
@@ -46,15 +47,17 @@ jobs:
         shell: bash
         run: docker build --file api/Dockerfile --tag pset4-api-ci:local .
 
-      - name: Ejecutar nueve pruebas de contrato y respaldo
+      - name: Ejecutar suite completa de 59 pruebas
         shell: bash
         run: |
           mkdir -p ci-artifacts
           docker run --rm \
             --mount type=bind,source="$GITHUB_WORKSPACE/tests",target=/app/tests,readonly \
+            --mount type=bind,source="$GITHUB_WORKSPACE/gobierno",target=/app/gobierno,readonly \
             --mount type=bind,source="$GITHUB_WORKSPACE/ci-artifacts",target=/out \
             --entrypoint python \
             pset4-api-ci:local -m pytest -v /app/tests --junitxml=/out/pytest.xml
+
 
       - name: Guardar evidencia de pytest
         if: always()

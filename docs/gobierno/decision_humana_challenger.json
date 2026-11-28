@@ -1,0 +1,15 @@
+{
+  "fecha_utc": "2026-11-28T08:06:43.916688+00:00",
+  "revisor": "JuanFraDev",
+  "decision": "RECHAZADO",
+  "motivo": "La mejora de AP no supera la variabilidad entre folds; se conserva Champion v1",
+  "champion_version_antes_y_despues": "1",
+  "challenger_version": "3",
+  "regla": {
+    "delta_ap": 0.015281019074778635,
+    "desviacion_maxima": 0.01720971825225776,
+    "supera_variabilidad": false,
+    "aprobacion_automatica": false
+  },
+  "sin_promocion": true
+}

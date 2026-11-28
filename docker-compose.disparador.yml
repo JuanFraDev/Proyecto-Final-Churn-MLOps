@@ -1,0 +1,16 @@
+services:
+  disparador_worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.notebook
+    working_dir: /workspace
+    entrypoint: ["python", "-m", "gobierno.worker_disparador"]
+    command: []
+    env_file: [.env, .env.snowflake]
+    environment:
+      PYTHONPATH: /workspace
+      PIPELINE_JOB_TOKEN: ${PIPELINE_JOB_TOKEN:?Falta token orquestacion}
+    volumes:
+      - ./:/workspace
+    expose: ["8765"]
+    restart: unless-stopped

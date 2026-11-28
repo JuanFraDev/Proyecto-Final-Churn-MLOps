@@ -1,0 +1,20 @@
+# Solo red interna de Compose: el worker NO publica un puerto en Windows.
+services:
+  gobierno_worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.notebook
+    working_dir: /workspace
+    entrypoint: ["python", "-m", "gobierno.worker_reentrenamiento"]
+    command: []
+    env_file: [.env, .env.snowflake]
+    environment:
+      PYTHONPATH: /workspace
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      PIPELINE_JOB_TOKEN: ${PIPELINE_JOB_TOKEN:?Configura el token de orquestacion}
+    volumes:
+      - ./:/workspace
+    expose: ["8765"]
+    depends_on:
+      - mlflow
+    restart: unless-stopped

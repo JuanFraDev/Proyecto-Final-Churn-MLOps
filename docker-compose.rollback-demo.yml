@@ -1,0 +1,19 @@
+# Solo demo read-only. Ejecutar con los overlays del proyecto principal.
+services:
+  api_rollback_demo:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    command: ["uvicorn", "api.rollback_demo:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1"]
+    environment:
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      API_REGISTERED_MODEL: PSet3_Churn_Telco-modelo
+      API_MODEL_ALIAS: rollback_demo_pset4
+      API_MODEL_CHECK_SECONDS: "0"
+      API_FORCE_FALLBACK: "false"
+      PYTHONPATH: /app
+    ports:
+      - "127.0.0.1:8001:8000"
+    depends_on:
+      - mlflow
+    restart: "no"

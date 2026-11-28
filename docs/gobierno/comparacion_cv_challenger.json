@@ -1,0 +1,46 @@
+{
+  "origen": "PSET2_CHURN.OBT.CUSTOMER_CHURN_OBT",
+  "snapshot_sha256": "d394e39192c935f813db937647ea608341131d5b3021696fbbb186daff7043d3",
+  "n_train": 5634,
+  "n_holdout_excluido": 1409,
+  "seed": 42,
+  "folds": "StratifiedKFold(5,shuffle=True,random_state=42)",
+  "modelos": {
+    "Candidato_Logistica": {
+      "media": 0.6537875367589175,
+      "desviacion": 0.011318467319917447,
+      "folds": [
+        0.6542317747062868,
+        0.6623594436457513,
+        0.6630248182977339,
+        0.6349955579926954,
+        0.6543260891521204
+      ]
+    },
+    "Candidato_HistGradientBoosting": {
+      "media": 0.6690685558336962,
+      "desviacion": 0.01720971825225776,
+      "folds": [
+        0.6866086725473397,
+        0.6801882567489527,
+        0.6658653458220471,
+        0.6418641652533061,
+        0.6708163387968353
+      ]
+    }
+  },
+  "puerta_comparativa": {
+    "delta_ap": 0.015281019074778635,
+    "desviacion_maxima": 0.01720971825225776,
+    "supera_variabilidad": false,
+    "aprobacion_automatica": false,
+    "requiere_revision_humana": true
+  },
+  "champion_previo": {
+    "version": "1",
+    "run_id": "073176c1c6a14e12888e77500861ce73"
+  },
+  "alerta": "Se reutilizan los mismos folds y datos PSet3; no prueba mejora independiente.",
+  "sin_uso_de_test": true,
+  "promocion_automatica": false
+}

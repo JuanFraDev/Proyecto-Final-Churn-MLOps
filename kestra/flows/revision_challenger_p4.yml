@@ -1,0 +1,61 @@
+id: revision_challenger_p4
+namespace: pset2.churn
+description: >-
+  Compuerta humana de gobierno para Challenger v3 (PSet4). La revision CV
+  previa no autorizo promocion. Este flujo NO ejecuta entrenamiento ni
+  escribe en MLflow: conserva champion v1 en todo momento.
+
+inputs:
+  - id: lote_alerta
+    type: INT
+    defaults: 6
+  - id: fecha_simulada
+    type: STRING
+    defaults: '2027-02-22'
+
+tasks:
+  - id: antecedentes
+    type: io.kestra.plugin.core.log.Log
+    message: >-
+      REVISION PSet4, lote {{ inputs.lote_alerta }}, fecha simulada {{ inputs.fecha_simulada }}.
+      Challenger v3 HistGradientBoosting; champion v1 Regresion Logistica.
+      AP CV: 0.669069 vs 0.653788; delta=0.015281, variabilidad max=0.017210.
+      La puerta de promocion NO se supera. Este flujo no reentrena ni utiliza targets.
+
+  - id: aprobacion_humana
+    type: io.kestra.plugin.core.flow.Pause
+    onResume:
+      - id: aprobar
+        type: BOOL
+        description: 'Aprobar cambio de Champion? Debe marcarse NO: la regla CV no se supera.'
+        defaults: false
+      - id: motivo
+        type: STRING
+        description: 'Justificacion de la decision humana'
+        defaults: 'Mejora de AP inferior a la variabilidad entre folds; conservar Champion v1.'
+
+  - id: decision
+    type: io.kestra.plugin.core.flow.If
+    condition: '{{ outputs.aprobacion_humana.onResume.aprobar == true }}'
+    then:
+      - id: bloquear_promocion_no_justificada
+        type: io.kestra.plugin.core.execution.Fail
+        errorMessage: >-
+          BLOQUEADO: Challenger v3 NO cumple el criterio de variabilidad.
+          No se permite promocion. No se ha cambiado el alias champion.
+    else:
+      - id: registrar_rechazo
+        type: io.kestra.plugin.core.log.Log
+        message: >-
+          DECISION HUMANA: RECHAZADO.
+          Revisor=decision registrada mediante reanudacion manual en Kestra.
+          Motivo={{ outputs.aprobacion_humana.onResume.motivo }}.
+          Champion v1 preservado; Challenger v3 rechazado.
+          Verificar en MLflow los tags del rechazo registrado en Paso 10.
+
+  - id: nota_de_alcance
+    type: io.kestra.plugin.core.log.Log
+    message: >-
+      Esta ejecucion demuestra pausa, revision y bloqueo de promocion.
+      NO es el pipeline completo de reentrenamiento con targets nuevos.
+      La practica de recarga y rollback sin rebuild se documento en Paso 11.
