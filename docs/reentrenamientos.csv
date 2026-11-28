@@ -1,0 +1,3 @@
+﻿experimento,run_id,status,start_time_utc,fase,modelo_familia,hash_dataset,cv_ap_mean,best_cv_ap_mean,test_ap,delta_ap,n_train,revisor_o_decision
+PSet4_Churn_Reentrenamiento,29aaa90a4ee44e3881f74df0b32d7dc5,FINISHED,2026-11-28T08:42:16.523000+00:00,reentrenamiento,,,,,,0.0018820828406054257,,
+PSet4_Churn_Gobierno,9725b5dda9434b13b6470dd033b2fd24,FINISHED,2026-11-28T07:59:44.540000+00:00,reentrenamiento_demostracion,,,,,,,5634,

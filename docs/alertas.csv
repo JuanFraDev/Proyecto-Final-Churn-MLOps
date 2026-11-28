@@ -1,0 +1,9 @@
+﻿lote_id,estado,psi_contrato,chi2_contrato,p_chi2,psi_tenure,ks_tenure,p_ks_tenure,psi_charges,ks_charges,p_ks_charges,alerta,severidad,mensaje
+1,REFERENCIA,,,,,,,,,,False,NINGUNA,Lote de referencia: no se calcula deriva contra sí mismo.
+2,REFERENCIA,,,,,,,,,,False,NINGUNA,Lote de referencia: no se calcula deriva contra sí mismo.
+3,REFERENCIA,,,,,,,,,,False,NINGUNA,Lote de referencia: no se calcula deriva contra sí mismo.
+4,REFERENCIA,,,,,,,,,,False,NINGUNA,Lote de referencia: no se calcula deriva contra sí mismo.
+5,REFERENCIA,,,,,,,,,,False,NINGUNA,Lote de referencia: no se calcula deriva contra sí mismo.
+6,EVALUADO,1.475127,110.90083,8.283053534488536e-25,0.026836,0.064957,0.542605260697678,0.017894,0.059811,0.6433243108696384,True,ALTA,Deriva detectada en: CONTRACT
+7,EVALUADO,0.003177,0.43529,0.8044119059639548,0.0141,0.05598,0.7234201444642314,0.030332,0.050221,0.832691611233832,False,NINGUNA,Sin alerta de deriva
+8,EVALUADO,0.01181,1.74717,0.41745208006847445,0.018064,0.037786,0.9789103836889249,0.009135,0.075598,0.3506311906350943,False,NINGUNA,Sin alerta de deriva
