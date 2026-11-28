@@ -1,0 +1,4 @@
+lote_id,psi_contrato,chi2_contrato,chi2_p,pct_mensual_ref,pct_mensual_lote,alerta_contrato,observacion_contrato,ks_tenure_d,ks_tenure_p,alerta_tenure,ks_charges_d,ks_charges_p,alerta_charges,alerta_cualquier_deriva
+6,1.475127,110.9008,0.0,56.41,98.3,True,True,0.064957,0.5426052607,False,0.059811,0.6433243109,False,True
+7,0.003177,0.4353,0.804411906,56.41,53.98,False,False,0.05598,0.7234201445,False,0.050221,0.8326916112,False,False
+8,0.01181,1.7472,0.4174520801,56.41,52.27,False,False,0.037786,0.9789103837,False,0.075598,0.3506311906,False,False

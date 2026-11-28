@@ -1,0 +1,26 @@
+# Añadir a los cuatro YAML del entorno actual. No publicar puertos al host.
+services:
+  batch_worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.notebook
+    working_dir: /workspace
+    entrypoint: ["python", "-m", "simulacion.batch_worker"]
+    command: []
+    env_file:
+      - .env
+      - .env.snowflake
+    environment:
+      PYTHONPATH: /workspace
+      PIPELINE_JOB_TOKEN: ${PIPELINE_JOB_TOKEN:?Ejecutar scripts/04_configurar_orquestacion.ps1}
+      BATCH_API_URL: http://api:8000
+      BATCH_EXPECTED_CHAMPION_VERSION: "1"
+      BATCH_WORKER_PORT: "8765"
+    volumes:
+      - ./simulacion:/workspace/simulacion:ro
+    expose:
+      - "8765"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped

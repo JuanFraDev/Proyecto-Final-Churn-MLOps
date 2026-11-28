@@ -1,0 +1,23 @@
+{
+  "fecha_ejecucion_utc": "2026-11-28T07:07:52.869441+00:00",
+  "referencia_lotes": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "evaluados_lotes": [
+    6,
+    7,
+    8
+  ],
+  "lotes_completos": 8,
+  "predicciones": 1409,
+  "sin_etiquetas": true,
+  "version_champion": "1",
+  "lotes_con_alerta": [
+    6
+  ],
+  "nota": "Deriva de covariables simulada. No evalúa rendimiento real ni incidencia de errores HTTP."
+}

@@ -1,0 +1,26 @@
+id: monitoreo
+namespace: pset2.churn
+description: "Monitoreo de un lote terminado. Actualiza métricas operativas en Snowflake y registra alertas sin usar etiquetas."
+
+inputs:
+  - id: lote_id
+    type: INT
+    required: true
+
+tasks:
+  - id: calcular_y_persistir
+    type: io.kestra.plugin.core.http.Request
+    uri: http://monitor_worker:8765/run
+    method: POST
+    contentType: application/json
+    headers:
+      X-Pipeline-Token: "{{ secret('PIPELINE_JOB_TOKEN') }}"
+    body: '{"job":"monitorear_lote","lote_id":{{ inputs.lote_id }}}'
+    timeout: PT12M
+    options:
+      readTimeout: PT10M
+      readIdleTimeout: PT10M
+
+  - id: registrar_salida
+    type: io.kestra.plugin.core.log.Log
+    message: "Monitoreo lote {{ inputs.lote_id }}: {{ outputs.calcular_y_persistir.body }}"

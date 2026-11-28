@@ -1,0 +1,195 @@
+id: produccion_lotes_monitoreado
+namespace: pset2.churn
+description: "Puntuación y monitoreo por lote, conservando registros previamente calculados"
+
+tasks:
+  - id: puntuar_lote_01
+    type: io.kestra.plugin.core.http.Request
+    uri: http://batch_worker:8765/run
+    method: POST
+    contentType: application/json
+    headers:
+      X-Pipeline-Token: "{{ secret('PIPELINE_JOB_TOKEN') }}"
+    body: '{"job":"puntuar_lote","lote_id":1}'
+    timeout: PT30M
+    options:
+      readTimeout: PT25M
+      readIdleTimeout: PT25M
+
+  - id: monitorear_lote_01
+    type: io.kestra.plugin.core.flow.Subflow
+    namespace: pset2.churn
+    flowId: monitoreo
+    wait: true
+    transmitFailed: true
+    inputs:
+      lote_id: 1
+
+  - id: puntuar_lote_02
+    type: io.kestra.plugin.core.http.Request
+    uri: http://batch_worker:8765/run
+    method: POST
+    contentType: application/json
+    headers:
+      X-Pipeline-Token: "{{ secret('PIPELINE_JOB_TOKEN') }}"
+    body: '{"job":"puntuar_lote","lote_id":2}'
+    timeout: PT30M
+    options:
+      readTimeout: PT25M
+      readIdleTimeout: PT25M
+
+  - id: monitorear_lote_02
+    type: io.kestra.plugin.core.flow.Subflow
+    namespace: pset2.churn
+    flowId: monitoreo
+    wait: true
+    transmitFailed: true
+    inputs:
+      lote_id: 2
+
+  - id: puntuar_lote_03
+    type: io.kestra.plugin.core.http.Request
+    uri: http://batch_worker:8765/run
+    method: POST
+    contentType: application/json
+    headers:
+      X-Pipeline-Token: "{{ secret('PIPELINE_JOB_TOKEN') }}"
+    body: '{"job":"puntuar_lote","lote_id":3}'
+    timeout: PT30M
+    options:
+      readTimeout: PT25M
+      readIdleTimeout: PT25M
+
+  - id: monitorear_lote_03
+    type: io.kestra.plugin.core.flow.Subflow
+    namespace: pset2.churn
+    flowId: monitoreo
+    wait: true
+    transmitFailed: true
+    inputs:
+      lote_id: 3
+
+  - id: puntuar_lote_04
+    type: io.kestra.plugin.core.http.Request
+    uri: http://batch_worker:8765/run
+    method: POST
+    contentType: application/json
+    headers:
+      X-Pipeline-Token: "{{ secret('PIPELINE_JOB_TOKEN') }}"
+    body: '{"job":"puntuar_lote","lote_id":4}'
+    timeout: PT30M
+    options:
+      readTimeout: PT25M
+      readIdleTimeout: PT25M
+
+  - id: monitorear_lote_04
+    type: io.kestra.plugin.core.flow.Subflow
+    namespace: pset2.churn
+    flowId: monitoreo
+    wait: true
+    transmitFailed: true
+    inputs:
+      lote_id: 4
+
+  - id: puntuar_lote_05
+    type: io.kestra.plugin.core.http.Request
+    uri: http://batch_worker:8765/run
+    method: POST
+    contentType: application/json
+    headers:
+      X-Pipeline-Token: "{{ secret('PIPELINE_JOB_TOKEN') }}"
+    body: '{"job":"puntuar_lote","lote_id":5}'
+    timeout: PT30M
+    options:
+      readTimeout: PT25M
+      readIdleTimeout: PT25M
+
+  - id: monitorear_lote_05
+    type: io.kestra.plugin.core.flow.Subflow
+    namespace: pset2.churn
+    flowId: monitoreo
+    wait: true
+    transmitFailed: true
+    inputs:
+      lote_id: 5
+
+  - id: puntuar_lote_06
+    type: io.kestra.plugin.core.http.Request
+    uri: http://batch_worker:8765/run
+    method: POST
+    contentType: application/json
+    headers:
+      X-Pipeline-Token: "{{ secret('PIPELINE_JOB_TOKEN') }}"
+    body: '{"job":"puntuar_lote","lote_id":6}'
+    timeout: PT30M
+    options:
+      readTimeout: PT25M
+      readIdleTimeout: PT25M
+
+  - id: monitorear_lote_06
+    type: io.kestra.plugin.core.flow.Subflow
+    namespace: pset2.churn
+    flowId: monitoreo
+    wait: true
+    transmitFailed: true
+    inputs:
+      lote_id: 6
+
+  - id: puntuar_lote_07
+    type: io.kestra.plugin.core.http.Request
+    uri: http://batch_worker:8765/run
+    method: POST
+    contentType: application/json
+    headers:
+      X-Pipeline-Token: "{{ secret('PIPELINE_JOB_TOKEN') }}"
+    body: '{"job":"puntuar_lote","lote_id":7}'
+    timeout: PT30M
+    options:
+      readTimeout: PT25M
+      readIdleTimeout: PT25M
+
+  - id: monitorear_lote_07
+    type: io.kestra.plugin.core.flow.Subflow
+    namespace: pset2.churn
+    flowId: monitoreo
+    wait: true
+    transmitFailed: true
+    inputs:
+      lote_id: 7
+
+  - id: puntuar_lote_08
+    type: io.kestra.plugin.core.http.Request
+    uri: http://batch_worker:8765/run
+    method: POST
+    contentType: application/json
+    headers:
+      X-Pipeline-Token: "{{ secret('PIPELINE_JOB_TOKEN') }}"
+    body: '{"job":"puntuar_lote","lote_id":8}'
+    timeout: PT30M
+    options:
+      readTimeout: PT25M
+      readIdleTimeout: PT25M
+
+  - id: monitorear_lote_08
+    type: io.kestra.plugin.core.flow.Subflow
+    namespace: pset2.churn
+    flowId: monitoreo
+    wait: true
+    transmitFailed: true
+    inputs:
+      lote_id: 8
+
+  - id: verificar_todos
+    type: io.kestra.plugin.core.http.Request
+    uri: http://batch_worker:8765/run
+    method: POST
+    contentType: application/json
+    headers:
+      X-Pipeline-Token: "{{ secret('PIPELINE_JOB_TOKEN') }}"
+    body: '{"job":"verificar_todos"}'
+    timeout: PT5M
+    options:
+      readIdleTimeout: PT5M
+
+# Manual por diseño: evitar scoring simultáneo y reejecuciones no deseadas.
+# No hay acceso a CHURN_FLAG. La fecha de etiqueta futura NO se usa aquí.

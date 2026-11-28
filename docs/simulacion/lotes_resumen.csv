@@ -1,0 +1,9 @@
+lote_id,periodo_simulado,fecha_etiqueta_disponible_simulada,registros,drift_inducido,variable_alterada,registros_contract_modificados,proporcion_contrato_mensual,archivo_entradas
+1,2026-12-07,2027-01-04,177,False,,0,0.5763,lote_01.jsonl
+2,2026-12-14,2027-01-11,176,False,,0,0.5795,lote_02.jsonl
+3,2026-12-21,2027-01-18,176,False,,0,0.6136,lote_03.jsonl
+4,2026-12-28,2027-01-25,176,False,,0,0.5341,lote_04.jsonl
+5,2027-01-04,2027-02-01,176,False,,0,0.517,lote_05.jsonl
+6,2027-01-11,2027-02-08,176,True,CONTRACT,77,0.983,lote_06.jsonl
+7,2027-01-18,2027-02-15,176,False,,0,0.5398,lote_07.jsonl
+8,2027-01-25,2027-02-22,176,False,,0,0.5227,lote_08.jsonl

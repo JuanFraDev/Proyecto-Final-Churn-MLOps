@@ -1,0 +1,2 @@
+lote_id,clientes,abandonos_reales,tasa_abandono_real_pct,ap,roc_auc,precision,recall,f1,tn,fp,fn,tp,contactos,costo_modelo_ilustrativo_por100_usd,costo_no_hacer_nada_por100_usd,ahorro_modelo_ilustrativo_por100_usd
+1,177,46,25.99,0.692154,0.850315,0.455556,0.891304,0.602941,82,49,5,41,90,2816.95,3118.64,301.69

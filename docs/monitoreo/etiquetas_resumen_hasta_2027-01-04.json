@@ -1,0 +1,16 @@
+{
+  "fecha_simulada": "2027-01-04",
+  "lotes_liberados": [
+    1
+  ],
+  "clientes_con_target_disponible": 177,
+  "modelo": "PSet3_Churn_Telco-modelo@champion",
+  "version_usada_en_scoring": "1",
+  "metrica": "AP, ROC-AUC, precisión, recall, F1 y costos HIPOTÉTICOS",
+  "notas": [
+    "Los periodos son artificiales, no fechas de eventos reales",
+    "El mismo holdout del PSet3 fue usado previamente para seleccionar el champion; no es una validación prospectiva independiente",
+    "Costos US$5/contacto, US$120/abandono y eficacia 20% son supuestos, no beneficio real",
+    "Ningún target futuro es incorporado al scoring o a un reentrenamiento"
+  ]
+}

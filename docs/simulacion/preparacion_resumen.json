@@ -1,0 +1,13 @@
+{
+  "fuente": "PSET2_CHURN.OBT.CUSTOMER_CHURN_OBT",
+  "snapshot_sha256": "d394e39192c935f813db937647ea608341131d5b3021696fbbb186daff7043d3",
+  "n_train_pset3": 5634,
+  "n_test_reutilizado": 1409,
+  "n_lotes": 8,
+  "seed_split": 42,
+  "horizonte_dias_simulado": 28,
+  "primer_periodo_simulado": "2026-12-07",
+  "lote_deriva": 6,
+  "nota": "Fechas NO historicas. Orden artificial por hash de ID. Target de snapshot conocido ex post; no hay seguimiento real.",
+  "alcance": "Solo prepara entradas y etiquetas separadas; NO ejecuta inferencia ni registra resultados en Snowflake."
+}

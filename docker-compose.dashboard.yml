@@ -1,0 +1,10 @@
+services:
+  dashboard:
+    build:
+      context: .
+      dockerfile: tablero/Dockerfile
+    ports:
+      - "127.0.0.1:8501:8501"
+    volumes:
+      - ./docs/monitoreo:/app/data:ro
+    restart: unless-stopped

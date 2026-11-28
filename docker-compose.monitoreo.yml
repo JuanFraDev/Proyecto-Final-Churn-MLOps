@@ -1,0 +1,19 @@
+# Extensión del Compose: worker aislado de monitoreo, sin puertos publicados.
+services:
+  monitor_worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.notebook
+    working_dir: /workspace
+    entrypoint: ["python", "-m", "monitoreo.monitor_worker"]
+    command: []
+    env_file: [.env, .env.snowflake]
+    environment:
+      PYTHONPATH: /workspace
+      PIPELINE_JOB_TOKEN: ${PIPELINE_JOB_TOKEN:?Ejecutar scripts/04_configurar_orquestacion.ps1}
+      MONITOR_WORKER_PORT: "8765"
+    volumes:
+      - ./monitoreo:/workspace/monitoreo:ro
+      - ./simulacion:/workspace/simulacion:ro
+    expose: ["8765"]
+    restart: unless-stopped
