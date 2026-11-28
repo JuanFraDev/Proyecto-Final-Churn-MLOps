@@ -1,0 +1,112 @@
+{
+  "global": {
+    "clientes": 1409,
+    "abandonos": 374,
+    "contactos": 698,
+    "tasa_abandono_pct": 26.54,
+    "tasa_contacto_pct": 49.54,
+    "recall_pct": 85.56,
+    "fpr_pct": 36.52,
+    "precision_pct": 45.85,
+    "ap": 0.660424,
+    "tp": 320,
+    "fp": 378,
+    "fn": 54,
+    "tn": 657,
+    "costo_modelo_hip_por100_usd": 2887.86,
+    "costo_no_contactar_hip_por100_usd": 3185.24,
+    "ahorro_hip_por100_usd": 297.37
+  },
+  "minimo_grupo": 30,
+  "grupos_omitidos_por_dimension": {
+    "GENERO": 0,
+    "ADULTO_MAYOR": 0,
+    "CONTRATO": 0,
+    "ANTIGUEDAD_MESES": 0
+  },
+  "brechas_exploratorias": [
+    {
+      "dimension": "GENERO",
+      "metrica": "tasa_contacto_pct",
+      "brecha_max_min_pp": 2.93
+    },
+    {
+      "dimension": "GENERO",
+      "metrica": "recall_pct",
+      "brecha_max_min_pp": 3.82
+    },
+    {
+      "dimension": "GENERO",
+      "metrica": "fpr_pct",
+      "brecha_max_min_pp": 3.76
+    },
+    {
+      "dimension": "ADULTO_MAYOR",
+      "metrica": "tasa_contacto_pct",
+      "brecha_max_min_pp": 29.25
+    },
+    {
+      "dimension": "ADULTO_MAYOR",
+      "metrica": "recall_pct",
+      "brecha_max_min_pp": 13.71
+    },
+    {
+      "dimension": "ADULTO_MAYOR",
+      "metrica": "fpr_pct",
+      "brecha_max_min_pp": 25.95
+    },
+    {
+      "dimension": "CONTRATO",
+      "metrica": "tasa_contacto_pct",
+      "brecha_max_min_pp": 75.73
+    },
+    {
+      "dimension": "CONTRATO",
+      "metrica": "recall_pct",
+      "brecha_max_min_pp": 92.51
+    },
+    {
+      "dimension": "CONTRATO",
+      "metrica": "fpr_pct",
+      "brecha_max_min_pp": 65.22
+    },
+    {
+      "dimension": "ANTIGUEDAD_MESES",
+      "metrica": "tasa_contacto_pct",
+      "brecha_max_min_pp": 64.49
+    },
+    {
+      "dimension": "ANTIGUEDAD_MESES",
+      "metrica": "recall_pct",
+      "brecha_max_min_pp": 40.19
+    },
+    {
+      "dimension": "ANTIGUEDAD_MESES",
+      "metrica": "fpr_pct",
+      "brecha_max_min_pp": 60.67
+    }
+  ],
+  "advertencias": [
+    "Los periodos y el lote 6 con CONTRACT alterado son sintéticos; no hay monitoreo prospectivo real",
+    "El holdout procede del PSet3 y fue consultado en la selección del Champion",
+    "Las diferencias de grupo NO prueban discriminación ni ausencia de discriminación",
+    "No se publican IDs, predicciones individuales ni etiquetas individuales",
+    "USD 5/contacto, USD 120/abandono y eficacia 20% son supuestos; ahorro ilustrativo, NO ahorro observado"
+  ],
+  "fecha_simulada": "2027-02-22",
+  "lotes_con_etiqueta_liberada": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "clientes_evaluados": 1409,
+  "modelo_inferencia": "Champion v1, umbral fijo 0.20",
+  "fuente_predicciones": "PSET2_CHURN.OPERACION.PREDICCIONES_LOTE_SIMULADO",
+  "fuente_variables": "PSET2_CHURN.OPERACION.ENTRADAS_LOTE_SIMULADO",
+  "fuente_etiquetas": "archivo local reservado; NO publicar"
+}
