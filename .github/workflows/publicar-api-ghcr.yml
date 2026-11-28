@@ -1,0 +1,83 @@
+name: PSet4 - Publicar API en GHCR
+
+on:
+  workflow_run:
+    workflows: ["PSet4 - CI de FastAPI"]
+    types: [completed]
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: pset4-publicar-ghcr-main
+  cancel-in-progress: false
+
+jobs:
+  publicar-imagen:
+    name: Publicar imagen validada
+    if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Obtener el commit exacto que aprobo CI
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+
+      - name: Evitar sobrescribir latest desde un commit antiguo
+        id: vigencia
+        shell: bash
+        env:
+          SHA_CI: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          SHA_MAIN=$(git ls-remote origin refs/heads/main | cut -f1)
+          if [ "$SHA_CI" = "$SHA_MAIN" ]; then
+            echo "publicar=true" >> "$GITHUB_OUTPUT"
+            echo "CI y main coinciden: $SHA_CI"
+          else
+            echo "publicar=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::CI corresponde a un commit anterior; no se publicara latest."
+          fi
+
+      - name: Preparar Docker Buildx
+        if: steps.vigencia.outputs.publicar == 'true'
+        uses: docker/setup-buildx-action@v3
+
+      - name: Autenticarse en GHCR con GITHUB_TOKEN
+        if: steps.vigencia.outputs.publicar == 'true'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Construir y publicar API
+        if: steps.vigencia.outputs.publicar == 'true'
+        id: imagen
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./api/Dockerfile
+          push: true
+          platforms: linux/amd64
+          tags: |
+            ghcr.io/juanfradev/proyecto-final-churn-mlops-api:latest
+            ghcr.io/juanfradev/proyecto-final-churn-mlops-api:sha-${{ github.event.workflow_run.head_sha }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.event.workflow_run.head_sha }}
+            org.opencontainers.image.description=API FastAPI de prediccion de churn - Proyecto Final PSet4
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Verificar imagen publicada por digest
+        if: steps.vigencia.outputs.publicar == 'true'
+        shell: bash
+        env:
+          DIGEST: ${{ steps.imagen.outputs.digest }}
+        run: |
+          test -n "$DIGEST"
+          docker buildx imagetools inspect "ghcr.io/juanfradev/proyecto-final-churn-mlops-api@$DIGEST"
+          echo "Imagen publicada: ghcr.io/juanfradev/proyecto-final-churn-mlops-api@$DIGEST" >> "$GITHUB_STEP_SUMMARY"
