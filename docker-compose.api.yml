@@ -1,0 +1,28 @@
+# Extensión de proyecto_final: usar junto con compose base, reutilizar y orquestacion.
+services:
+  api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    env_file:
+      - .env
+      - .env.snowflake
+    environment:
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      API_REGISTERED_MODEL: PSet3_Churn_Telco-modelo
+      API_MODEL_CHECK_SECONDS: "0"
+      API_FORCE_FALLBACK: ${API_FORCE_FALLBACK:-false}
+      SNOWFLAKE_API_ROLE: PSET4_API_ROLE
+      PYTHONPATH: /app
+    volumes:
+      - ./tests:/app/tests:ro
+    ports:
+      - '127.0.0.1:8000:8000'
+    depends_on:
+      - mlflow
+    restart: unless-stopped
+    healthcheck:
+      test: ['CMD', 'python', '-c', 'import urllib.request; urllib.request.urlopen("http://localhost:8000/salud",timeout=10)']
+      interval: 15s
+      timeout: 10s
+      retries: 5

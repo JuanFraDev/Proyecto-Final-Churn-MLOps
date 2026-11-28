@@ -1,0 +1,41 @@
+# Extensión LOCAL del Compose unificado: no publica puertos de los workers.
+# Usar: docker compose -f docker-compose.yml -f docker-compose.reutilizar.yml -f docker-compose.orquestacion.yml ...
+services:
+  kestra:
+    environment:
+      SECRET_PIPELINE_JOB_TOKEN: ${PIPELINE_JOB_TOKEN_B64:?Ejecutar scripts/04_configurar_orquestacion.ps1}
+  dbt_worker:
+    build:
+      context: ./dbt
+    working_dir: /usr/app
+    entrypoint: ["python", "/opt/pipeline_worker/worker.py"]
+    command: []
+    env_file: [.env.snowflake, .env.dbt]
+    environment:
+      PIPELINE_JOB_TYPE: dbt
+      PIPELINE_JOB_TOKEN: ${PIPELINE_JOB_TOKEN:?Configurar token local}
+      PIPELINE_WORKER_PORT: "8765"
+    volumes:
+      - ./dbt:/usr/app
+      - ./secrets/snowflake_private_key.pem:/run/secrets/snowflake_private_key.pem:ro
+      - ./orquestacion/worker.py:/opt/pipeline_worker/worker.py:ro
+    expose: ["8765"]
+    restart: unless-stopped
+  spark_worker:
+    build:
+      context: ./spark
+    working_dir: /opt/spark/work-dir
+    entrypoint: ["python3", "/opt/pipeline_worker/worker.py"]
+    command: []
+    env_file: [.env.dbt, .env.snowflake]
+    environment:
+      PIPELINE_JOB_TYPE: spark
+      PIPELINE_JOB_TOKEN: ${PIPELINE_JOB_TOKEN:?Configurar token local}
+      PIPELINE_WORKER_PORT: "8765"
+      SPARK_LOCAL_HOSTNAME: localhost
+    volumes:
+      - ./spark:/opt/spark/work-dir/project
+      - ./secrets/snowflake_private_key.pem:/run/secrets/snowflake_private_key.pem:ro
+      - ./orquestacion/worker.py:/opt/pipeline_worker/worker.py:ro
+    expose: ["8765"]
+    restart: unless-stopped

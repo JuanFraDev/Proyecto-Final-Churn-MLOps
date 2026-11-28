@@ -1,0 +1,15 @@
+# OPCIONAL solo para continuar con los volúmenes de PSet 2 y PSet 3.
+# No ejecutar el mismo volumen desde dos stacks activos simultáneamente.
+volumes:
+  postgres_data:
+    external: true
+    name: pset_2_postgres_data
+  kestra_data:
+    external: true
+    name: pset_2_kestra_data
+  kestra_tmp:
+    external: true
+    name: pset_2_kestra_tmp
+  mlflow_state:
+    external: true
+    name: pset_3_mlflow_state

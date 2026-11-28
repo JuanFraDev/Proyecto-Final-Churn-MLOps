@@ -1,0 +1,35 @@
+
+# Credenciales y variables de entorno
+.env
+.env.*
+!.env.example
+secrets/
+**/secrets/
+*.pem
+*.p8
+*.key
+*.p12
+*.pfx
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# MLflow local
+mlruns/
+mlartifacts/
+mlflow_state/
+mlflow.db
+
+# Archivos generados
+*.log
+*.sqlite
+*.sqlite3
+dbt_packages/
+target/
+logs/

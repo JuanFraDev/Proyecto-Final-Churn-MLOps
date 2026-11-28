@@ -1,0 +1,66 @@
+name: PSet4 - CI de FastAPI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas-api:
+    name: Construir API y ejecutar pytest
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+
+    steps:
+      - name: Obtener el repositorio
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Validar archivos necesarios
+        shell: bash
+        run: |
+          test -f api/Dockerfile
+          test -f requirements.txt
+          test -d api
+          test -d src
+          test -d tests
+
+      - name: Comprobar que no haya secretos versionados
+        shell: bash
+        run: |
+          bad=$(git ls-files | grep -E '(^|/)\.env($|\.)|(^|/)secrets/|\.(pem|p8|key)$' | grep -Ev '(^|/)\.env\.example$' || true)
+          if [ -n "$bad" ]; then
+            echo 'ERROR: se detectaron archivos potencialmente secretos versionados:'
+            echo "$bad"
+            exit 1
+          fi
+          echo 'No hay archivos de secretos en el indice Git.'
+
+      - name: Construir la imagen real de la API
+        shell: bash
+        run: docker build --file api/Dockerfile --tag pset4-api-ci:local .
+
+      - name: Ejecutar nueve pruebas de contrato y respaldo
+        shell: bash
+        run: |
+          mkdir -p ci-artifacts
+          docker run --rm \
+            --mount type=bind,source="$GITHUB_WORKSPACE/tests",target=/app/tests,readonly \
+            --mount type=bind,source="$GITHUB_WORKSPACE/ci-artifacts",target=/out \
+            --entrypoint python \
+            pset4-api-ci:local -m pytest -v /app/tests --junitxml=/out/pytest.xml
+
+      - name: Guardar evidencia de pytest
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: pset4-pytest-junit
+          path: ci-artifacts/pytest.xml
+          if-no-files-found: warn
+          retention-days: 14

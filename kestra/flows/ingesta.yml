@@ -1,0 +1,152 @@
+id: ingesta_telco_raw
+namespace: pset2.churn
+description: Ingesta del dataset IBM Telco Customer Churn a Snowflake RAW
+
+tasks:
+  - id: descargar_csv
+    type: io.kestra.plugin.core.http.Download
+    uri: https://raw.githubusercontent.com/IBM/telco-customer-churn-on-icp4d/master/data/Telco-Customer-Churn.csv
+    retry:
+      type: constant
+      interval: PT10S
+      maxAttempts: 3
+
+  - id: crear_tabla_raw
+    type: io.kestra.plugin.jdbc.snowflake.Query
+    url: "jdbc:snowflake://fhiawaa-ho85481.snowflakecomputing.com"
+    username: PSET2_KESTRA_SVC
+    privateKey: "{{ secret('SNOWFLAKE_PRIVATE_KEY') }}"
+    privateKeyPassword: "{{ secret('SNOWFLAKE_PRIVATE_KEY_PASSWORD') }}"
+    role: PSET2_INGEST_ROLE
+    warehouse: PSET2_WH
+    database: PSET2_CHURN
+    schema: RAW
+    sql: |
+      CREATE TABLE IF NOT EXISTS PSET2_CHURN.RAW.TELCO_CUSTOMER_CHURN (
+        CUSTOMER_ID VARCHAR,
+        GENDER VARCHAR,
+        SENIOR_CITIZEN VARCHAR,
+        PARTNER VARCHAR,
+        DEPENDENTS VARCHAR,
+        TENURE VARCHAR,
+        PHONE_SERVICE VARCHAR,
+        MULTIPLE_LINES VARCHAR,
+        INTERNET_SERVICE VARCHAR,
+        ONLINE_SECURITY VARCHAR,
+        ONLINE_BACKUP VARCHAR,
+        DEVICE_PROTECTION VARCHAR,
+        TECH_SUPPORT VARCHAR,
+        STREAMING_TV VARCHAR,
+        STREAMING_MOVIES VARCHAR,
+        CONTRACT VARCHAR,
+        PAPERLESS_BILLING VARCHAR,
+        PAYMENT_METHOD VARCHAR,
+        MONTHLY_CHARGES VARCHAR,
+        TOTAL_CHARGES VARCHAR,
+        CHURN VARCHAR,
+        INGESTED_AT TIMESTAMP_LTZ DEFAULT CURRENT_TIMESTAMP()
+      );
+
+  - id: limpiar_stage
+    type: io.kestra.plugin.jdbc.snowflake.Query
+    url: "jdbc:snowflake://fhiawaa-ho85481.snowflakecomputing.com"
+    username: PSET2_KESTRA_SVC
+    privateKey: "{{ secret('SNOWFLAKE_PRIVATE_KEY') }}"
+    privateKeyPassword: "{{ secret('SNOWFLAKE_PRIVATE_KEY_PASSWORD') }}"
+    role: PSET2_INGEST_ROLE
+    warehouse: PSET2_WH
+    database: PSET2_CHURN
+    schema: RAW
+    sql: |
+      REMOVE @PSET2_CHURN.RAW.CHURN_STAGE
+      PATTERN = '.*telco_churn[.]csv([.]gz)?';
+
+  - id: subir_stage
+    type: io.kestra.plugin.jdbc.snowflake.Upload
+    url: "jdbc:snowflake://fhiawaa-ho85481.snowflakecomputing.com"
+    username: PSET2_KESTRA_SVC
+    privateKey: "{{ secret('SNOWFLAKE_PRIVATE_KEY') }}"
+    privateKeyPassword: "{{ secret('SNOWFLAKE_PRIVATE_KEY_PASSWORD') }}"
+    role: PSET2_INGEST_ROLE
+    warehouse: PSET2_WH
+    database: PSET2_CHURN
+    schema: RAW
+    from: "{{ outputs.descargar_csv.uri }}"
+    fileName: telco_churn.csv
+    prefix: ingest
+    stageName: "@PSET2_CHURN.RAW.CHURN_STAGE"
+    compress: false
+    retry:
+      type: constant
+      interval: PT10S
+      maxAttempts: 3
+
+
+  - id: reiniciar_raw
+    type: io.kestra.plugin.jdbc.snowflake.Query
+    url: "jdbc:snowflake://fhiawaa-ho85481.snowflakecomputing.com"
+    username: PSET2_KESTRA_SVC
+    privateKey: "{{ secret('SNOWFLAKE_PRIVATE_KEY') }}"
+    privateKeyPassword: "{{ secret('SNOWFLAKE_PRIVATE_KEY_PASSWORD') }}"
+    role: PSET2_INGEST_ROLE
+    warehouse: PSET2_WH
+    database: PSET2_CHURN
+    schema: RAW
+    sql: |
+      TRUNCATE TABLE PSET2_CHURN.RAW.TELCO_CUSTOMER_CHURN;
+
+  - id: cargar_raw
+    type: io.kestra.plugin.jdbc.snowflake.Query
+    url: "jdbc:snowflake://fhiawaa-ho85481.snowflakecomputing.com"
+    username: PSET2_KESTRA_SVC
+    privateKey: "{{ secret('SNOWFLAKE_PRIVATE_KEY') }}"
+    privateKeyPassword: "{{ secret('SNOWFLAKE_PRIVATE_KEY_PASSWORD') }}"
+    role: PSET2_INGEST_ROLE
+    warehouse: PSET2_WH
+    database: PSET2_CHURN
+    schema: RAW
+    sql: |
+      COPY INTO PSET2_CHURN.RAW.TELCO_CUSTOMER_CHURN (
+        CUSTOMER_ID, GENDER, SENIOR_CITIZEN, PARTNER,
+        DEPENDENTS, TENURE, PHONE_SERVICE, MULTIPLE_LINES,
+        INTERNET_SERVICE, ONLINE_SECURITY, ONLINE_BACKUP,
+        DEVICE_PROTECTION, TECH_SUPPORT, STREAMING_TV,
+        STREAMING_MOVIES, CONTRACT, PAPERLESS_BILLING,
+        PAYMENT_METHOD, MONTHLY_CHARGES, TOTAL_CHARGES, CHURN
+      )
+      FROM @PSET2_CHURN.RAW.CHURN_STAGE
+      FILE_FORMAT = (
+        FORMAT_NAME = 'PSET2_CHURN.RAW.CSV_CHURN_FORMAT'
+      )
+      PATTERN = '.*telco_churn[.]csv([.]gz)?'
+      ON_ERROR = 'ABORT_STATEMENT';
+    retry:
+      type: constant
+      interval: PT10S
+      maxAttempts: 3
+
+  - id: validar_carga
+    type: io.kestra.plugin.jdbc.snowflake.Query
+    url: "jdbc:snowflake://fhiawaa-ho85481.snowflakecomputing.com"
+    username: PSET2_KESTRA_SVC
+    privateKey: "{{ secret('SNOWFLAKE_PRIVATE_KEY') }}"
+    privateKeyPassword: "{{ secret('SNOWFLAKE_PRIVATE_KEY_PASSWORD') }}"
+    role: PSET2_INGEST_ROLE
+    warehouse: PSET2_WH
+    database: PSET2_CHURN
+    schema: RAW
+    sql: |
+      SELECT
+        COUNT(*) AS TOTAL_REGISTROS,
+        COUNT(DISTINCT CUSTOMER_ID) AS CLIENTES_UNICOS
+      FROM PSET2_CHURN.RAW.TELCO_CUSTOMER_CHURN;
+    fetchType: FETCH_ONE
+
+
+triggers:
+  - id: ingesta_semanal
+    type: io.kestra.plugin.core.trigger.Schedule
+    cron: "0 1 * * 1"
+    timezone: America/Guayaquil
+    recoverMissedSchedules: NONE
+

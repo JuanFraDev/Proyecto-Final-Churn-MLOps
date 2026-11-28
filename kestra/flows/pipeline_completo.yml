@@ -1,0 +1,68 @@
+id: pipeline_completo
+namespace: pset2.churn
+description: "Pipeline integrado: ingesta Kestra -> dbt run -> dbt test -> Spark OBT -> validacion Snowflake"
+
+tasks:
+  - id: ingesta_raw
+    type: io.kestra.plugin.core.flow.Subflow
+    namespace: pset2.churn
+    flowId: ingesta_telco_raw
+    wait: true
+    transmitFailed: true
+
+  - id: dbt_run
+    type: io.kestra.plugin.core.http.Request
+    uri: http://dbt_worker:8765/run
+    method: POST
+    contentType: application/json
+    headers:
+      X-Pipeline-Token: "{{ secret('PIPELINE_JOB_TOKEN') }}"
+    body: '{"job":"dbt_run"}'
+    timeout: PT30M
+    options:
+      readIdleTimeout: PT30M
+
+  - id: dbt_test
+    type: io.kestra.plugin.core.http.Request
+    uri: http://dbt_worker:8765/run
+    method: POST
+    contentType: application/json
+    headers:
+      X-Pipeline-Token: "{{ secret('PIPELINE_JOB_TOKEN') }}"
+    body: '{"job":"dbt_test"}'
+    timeout: PT30M
+    options:
+      readIdleTimeout: PT30M
+
+  - id: spark_obt
+    type: io.kestra.plugin.core.http.Request
+    uri: http://spark_worker:8765/run
+    method: POST
+    contentType: application/json
+    headers:
+      X-Pipeline-Token: "{{ secret('PIPELINE_JOB_TOKEN') }}"
+    body: '{"job":"spark_obt"}'
+    timeout: PT30M
+    options:
+      readIdleTimeout: PT30M
+
+  - id: verificar_obt
+    type: io.kestra.plugin.jdbc.snowflake.Query
+    url: "jdbc:snowflake://fhiawaa-ho85481.snowflakecomputing.com"
+    username: PSET2_KESTRA_SVC
+    privateKey: "{{ secret('SNOWFLAKE_PRIVATE_KEY') }}"
+    privateKeyPassword: "{{ secret('SNOWFLAKE_PRIVATE_KEY_PASSWORD') }}"
+    role: PSET2_SPARK_ROLE
+    warehouse: PSET2_WH
+    database: PSET2_CHURN
+    schema: OBT
+    sql: |
+      SELECT COUNT(*) AS TOTAL_REGISTROS,
+             COUNT(DISTINCT CUSTOMER_ID) AS CLIENTES_UNICOS,
+             COUNT_IF(CHURN_FLAG = 1) AS ABANDONARON,
+             COUNT_IF(TOTAL_CHARGES IS NULL) AS CARGOS_NULOS
+      FROM PSET2_CHURN.OBT.CUSTOMER_CHURN_OBT;
+    fetchType: FETCH_ONE
+
+# Ejecución intencionalmente manual durante esta etapa.
+# No agregar trigger hasta validar el ciclo end-to-end y controlar ejecuciones simultáneas.

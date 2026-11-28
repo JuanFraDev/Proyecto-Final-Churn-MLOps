@@ -1,0 +1,21 @@
+﻿ejemplo,etiqueta_real_reservada,prediccion_llm,razon_breve,y_pred,acierto
+1,1,ABANDONA,"Contrato mensual y solo 2 meses de antigüedad, con fibra óptica y sin soporte técnico.",1,1
+2,0,PERMANECE,"Antigüedad de 52 meses, soporte técnico contratado y pago automático, pese al contrato mensual.",0,1
+3,0,ABANDONA,"Contrato mensual, fibra óptica, cargo relativamente elevado, sin soporte y pago con cheque electrónico.",1,0
+4,0,PERMANECE,"Contrato anual, 23 meses de antigüedad y soporte técnico contratado.",0,1
+5,0,PERMANECE,"Contrato anual, 62 meses de antigüedad y soporte técnico, aunque el cargo mensual es elevado.",0,1
+6,0,PERMANECE,Contrato anual y 52 meses de antigüedad; la falta de soporte técnico eleva la incertidumbre.,0,1
+7,1,PERMANECE,"Contrato de dos años, 64 meses de antigüedad, soporte técnico y pago automático.",0,0
+8,0,PERMANECE,"Contrato anual, 60 meses de antigüedad y pago automático; no tiene soporte técnico.",0,1
+9,0,PERMANECE,"Contrato de dos años, 59 meses de antigüedad y cargo bajo sin servicio de internet.",0,1
+10,0,PERMANECE,Contrato de dos años y cargo mensual bajo; la antigüedad es de 15 meses.,0,1
+11,1,ABANDONA,"Contrato mensual, antigüedad de 14 meses, fibra óptica, cargo elevado y cheque electrónico.",1,1
+12,0,PERMANECE,"Contrato de dos años, cargo mensual bajo y sin servicio de internet.",0,1
+13,0,PERMANECE,"Contrato de dos años, 63 meses de antigüedad, soporte técnico y pago automático.",0,1
+14,0,PERMANECE,"Contrato de dos años, 72 meses de antigüedad y pago automático, aunque no contrata soporte.",0,1
+15,1,ABANDONA,"Contrato mensual con fibra óptica, sin soporte técnico y pago con cheque electrónico, pese a larga antigüedad.",1,1
+16,0,PERMANECE,"Contrato de dos años, 62 meses de antigüedad, cargo bajo y pago automático.",0,1
+17,0,PERMANECE,Contrato anual y 39 meses de antigüedad; el cargo alto y la ausencia de soporte introducen incertidumbre.,0,1
+18,0,PERMANECE,Antigüedad de 54 meses y pago automático; el contrato mensual y la falta de soporte mantienen cierto riesgo.,0,1
+19,1,ABANDONA,"Contrato mensual, 13 meses de antigüedad, cargo elevado y fibra óptica sin soporte técnico.",1,1
+20,0,PERMANECE,"Contrato de dos años y 72 meses de antigüedad, con pago automático, pese al cargo alto y falta de soporte.",0,1

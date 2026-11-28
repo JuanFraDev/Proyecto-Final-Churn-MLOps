@@ -1,0 +1,155 @@
+# Integración basada en los Compose probados de PSet2 y PSet3.
+# Servicios dbt/spark son jobs: docker compose run --rm dbt ... / spark
+# Los componentes API y tablero se agregaran en la etapa siguiente.
+name: proyecto_final
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: kestra
+      POSTGRES_USER: kestra
+      POSTGRES_PASSWORD: ${KESTRA_DB_PASSWORD:?Configure KESTRA_DB_PASSWORD en .env}
+    volumes:
+    - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - pg_isready -U kestra -d kestra
+      interval: 10s
+      timeout: 5s
+      retries: 10
+  kestra:
+    image: kestra/kestra:v1.3.47
+    restart: unless-stopped
+    user: root
+    command: server standalone --worker-thread=64 --flow-path /app/flows
+    ports:
+    - 127.0.0.1:8080:8080
+    volumes:
+    - kestra_data:/app/storage
+    - kestra_tmp:/tmp/kestra-wd
+    - /var/run/docker.sock:/var/run/docker.sock
+    - ./kestra/flows:/app/flows
+    environment:
+      KESTRA_CONFIGURATION: |
+        datasources:
+          postgres:
+            url: jdbc:postgresql://postgres:5432/kestra
+            driver-class-name: org.postgresql.Driver
+            username: kestra
+            password: "${KESTRA_DB_PASSWORD:?Configure KESTRA_DB_PASSWORD en .env}"
+        kestra:
+          server:
+            basic-auth:
+              username: "${KESTRA_UI_USER:?Configure KESTRA_UI_USER en .env}"
+              password: "${KESTRA_UI_PASSWORD:?Configure KESTRA_UI_PASSWORD en .env}"
+          repository:
+            type: postgres
+          queue:
+            type: postgres
+          storage:
+            type: local
+            local:
+              base-path: /app/storage
+          tasks:
+            tmp-dir:
+              path: /tmp/kestra-wd/tmp
+          url: http://localhost:8080/
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file:
+    - .env.snowflake
+  spark:
+    image: pset2-spark-snowflake:local
+    restart: 'no'
+    entrypoint:
+    - /opt/spark/bin/spark-submit
+    command:
+    - --master
+    - local[2]
+    - --conf
+    - spark.jars.ivy=/tmp/.ivy2
+    - --conf
+    - spark.sql.shuffle.partitions=4
+    - --packages
+    - net.snowflake:snowflake-jdbc:4.4.1,net.snowflake:spark-snowflake_2.13:3.2.3-spark_4.0
+    - /opt/spark/work-dir/project/jobs/build_obt.py
+    working_dir: /opt/spark/work-dir
+    volumes:
+    - ./spark:/opt/spark/work-dir/project
+    - ./secrets/snowflake_private_key.pem:/run/secrets/snowflake_private_key.pem:ro
+    build:
+      context: ./spark
+    env_file:
+    - .env.dbt
+    - .env.snowflake
+    environment:
+      SPARK_LOCAL_HOSTNAME: localhost
+    profiles:
+    - jobs
+  dbt:
+    build:
+      context: ./dbt
+    env_file:
+    - .env.snowflake
+    - .env.dbt
+    volumes:
+    - ./dbt:/usr/app
+    - ./secrets/snowflake_private_key.pem:/run/secrets/snowflake_private_key.pem:ro
+    working_dir: /usr/app
+    entrypoint:
+    - /usr/local/bin/dbt-entrypoint
+    profiles:
+    - jobs
+  mlflow:
+    build:
+      context: .
+      dockerfile: Dockerfile.mlflow
+    command:
+    - mlflow
+    - server
+    - --backend-store-uri
+    - sqlite:////mlflow_state/mlflow.db
+    - --artifacts-destination
+    - /mlflow_state/artifacts
+    - --serve-artifacts
+    - --host
+    - 0.0.0.0
+    - --port
+    - '5000'
+    - --allowed-hosts
+    - localhost:*,127.0.0.1:*,mlflow:5000
+    ports:
+    - 127.0.0.1:5000:5000
+    volumes:
+    - mlflow_state:/mlflow_state
+    restart: unless-stopped
+  notebook:
+    build:
+      context: .
+      dockerfile: Dockerfile.notebook
+    env_file:
+    - .env
+    - .env.snowflake
+    environment:
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      PYTHONPATH: /workspace
+    ports:
+    - 127.0.0.1:8888:8888
+    volumes:
+    - ./:/workspace
+    working_dir: /workspace
+    depends_on:
+    - mlflow
+    command:
+    - sh
+    - -c
+    - jupyter lab --ip=0.0.0.0 --port=8888 --no-browser --ServerApp.root_dir=/workspace --ServerApp.token="$$JUPYTER_TOKEN"
+      --ServerApp.allow_remote_access=True --allow-root
+volumes:
+  postgres_data: null
+  kestra_data: null
+  kestra_tmp: null
+  mlflow_state: null
